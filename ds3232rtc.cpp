@@ -91,13 +91,15 @@ void DS3231_set(struct ts t)
         t.year_s = t.year - 1900;
     }
 
-    uint8_t TimeDate[7] = { t.sec, t.min, t.hour, t.wday, t.mday, t.mon, t.year_s };
-    for (i = 0; i <= 6; i++) {
+    uint8_t TimeDate[8] = {DS3231_TIME_CAL_ADDR, t.sec, t.min, t.hour, t.wday, t.mday, t.mon, t.year_s };
+    for (i = 1; i <= 7; i++) {
         TimeDate[i] = dectobcd(TimeDate[i]);
-        if (i == 5)
-            TimeDate[5] += century;
-        i2c_write_blocking(i2c,DS3231_I2C_ADDR,&TimeDate[i],2,false);
+        if (i == 6)
+            TimeDate[6] += century;
+        
     }
+  
+    i2c_write_blocking(i2c, DS3231_I2C_ADDR, TimeDate, 8, false);
 }
 
 void DS3231_get(struct ts *t)
